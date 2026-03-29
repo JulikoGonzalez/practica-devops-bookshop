@@ -1,0 +1,35 @@
+// Archivo: prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Modelo de Usuario [cite: 5]
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique // Regla: Email único [cite: 8]
+  password  String   // Regla: Password hasheado [cite: 10]
+  createdAt DateTime @default(now())
+  books     Book[]   // Un usuario puede tener muchos libros
+}
+
+// Modelo de Libro [cite: 12]
+model Book {
+  id          Int       @id @default(autoincrement())
+  title       String
+  description String
+  price       Float
+  author      String
+  status      String    @default("PUBLISHED") // Por defecto PUBLISHED [cite: 26]
+  soldAt      DateTime? // Puede ser null mientras esté en venta [cite: 29]
+  createdAt   DateTime  @default(now())
+  
+  // Relación: Un libro pertenece a un único usuario [cite: 23]
+  owner       User      @relation(fields: [ownerId], references: [id])
+  ownerId     Int
+}
